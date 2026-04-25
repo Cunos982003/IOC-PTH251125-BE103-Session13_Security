@@ -1,23 +1,26 @@
 package re.edu.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import re.edu.dto.EmployeeCreateDTO;
 import re.edu.model.Employee;
+import re.edu.service.EmployeeService;
 
-import java.util.Arrays;
-import java.util.List;
+import java.io.IOException;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/api/v1/employees")
+@RequiredArgsConstructor
 public class EmployeeController {
-    @GetMapping("employees")
-    public List<Employee> getEmployees(){
-        return Arrays.asList(
-                new Employee(1L, "Nguyen Van A", 1000.0),
-                new Employee(2L, "Nguyen Van B", 1500.0),
-                new Employee(3L, "Le Thi C", 2100.0)
 
-        );
+    private final EmployeeService employeeService;
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Employee> create(@ModelAttribute EmployeeCreateDTO dto) throws IOException {
+        Employee saved = employeeService.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 }

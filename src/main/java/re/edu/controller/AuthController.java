@@ -1,13 +1,18 @@
 package re.edu.controller;
 
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
+import re.edu.dto.JwtResponse;
 import re.edu.dto.LoginRequest;
 import re.edu.dto.RegisterRequest;
 import re.edu.model.User;
+import re.edu.security.JwtProvider;
 import re.edu.service.AuthService;
 
 @RestController
@@ -16,6 +21,8 @@ import re.edu.service.AuthService;
 public class AuthController {
 
     private final AuthService authService;
+    private final AuthenticationManager authenticationManager;
+    private final JwtProvider jwtProvider;
 
     @GetMapping("/test")
     public String test() {
@@ -28,16 +35,17 @@ public class AuthController {
         return ResponseEntity.ok(saved);
     }
 
-
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest dto, HttpSession session) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest dto) {
         try {
-            User user = authService.login(dto);
-            session.setAttribute("loggedInUser", user.getUsername());
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(dto.getUsername(), dto.getPassword())
+            );
 
-            return ResponseEntity.ok(user);
+            String token = jwtProvider.generateToken(authentication);
+            return ResponseEntity.ok(new JwtResponse(token, dto.getUsername()));
 
-        } catch (RuntimeException e) {
+        } catch (AuthenticationException e) {
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body("username or password incorrect");

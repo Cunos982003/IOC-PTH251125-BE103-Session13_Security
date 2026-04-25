@@ -15,7 +15,6 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    // ── Đăng ký ──────────────────────────────────────────────────
     public User register(RegisterRequest dto) {
 
         if (userRepository.findByUsername(dto.getUsername()).isPresent()) {
